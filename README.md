@@ -21,8 +21,6 @@ Force Field Demo is Project for Rendering Mesh, 3DGS model and real time simulat
 
 | Library | Version | Usage | License |
 |---|---|---|---|
-| [Vulkan-Headers / Vulkan-Hpp](https://github.com/KhronosGroup/Vulkan-Hpp) | 1.3+ (Vulkan SDK) | Graphics API, C++ RAII bindings | Apache-2.0 |
-| [Slang](https://github.com/shader-slang/slang) | Vulkan SDK | Shader language / compiler | Apache-2.0 with LLVM Exception |
 | [GLFW](https://github.com/glfw/glfw) | 3.4 | Window, input, Vulkan surface | Zlib |
 | [GLM](https://github.com/g-truc/glm) | 1.0.1 | Math (vector, matrix, quaternion) | MIT (or Happy Bunny License) |
 | [Dear ImGui](https://github.com/ocornut/imgui) | master | Debug / editor UI | MIT |
