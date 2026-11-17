@@ -1,0 +1,18 @@
+보고서 인용 후보 (핵심)
+[기반] Kerbl 2023 3DGS - https://arxiv.org/abs/2308.04079
+[기반] Zwicker 2001 EWA Volume Splatting - https://vcg.seas.harvard.edu/publications/20011001-ewa-volume-splatting
+[유사연구] PhysGaussian - https://arxiv.org/abs/2311.12198
+[유사연구] VR-GS - https://arxiv.org/abs/2401.16663
+[유사연구] PhysDreamer - https://arxiv.org/abs/2404.13026
+[유사연구] Spring-Gaus - https://arxiv.org/abs/2403.09434
+[유사연구] Wind on Trees - https://arxiv.org/html/2609.17810
+[유사연구] Seeing the Wind from a Falling Leaf - https://arxiv.org/html/2512.00762
+[변형구조] SC-GS - https://arxiv.org/abs/2312.14937
+[변형구조] Embedded Deformation - https://doi.org/10.1145/1276377.1276478
+[마스크] Gaussian Grouping - https://arxiv.org/abs/2312.00732
+[유체] Stam 1999 Stable Fluids - https://history.siggraph.org/?p=116411
+[유체] Stam 2003 Real-Time Fluid Dynamics for Games - https://www.research.autodesk.com/publications/real-time-fluid-dynamics-for-games
+[게임기법] GPU Gems 3 Ch.16 Crysis Vegetation - https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch16.html
+[게임기법] GPU Gems 3 Ch.6 Procedural Wind for Trees - https://developer.nvidia.com/gpugems/gpugems3/part-i-geometry/chapter-6-gpu-generated-procedural-wind-animations-trees
+[렌더러] vk_gaussian_splatting - https://github.com/nvpro-samples/vk_gaussian_splatting
+[렌더러] 3DGS.cpp - https://github.com/shg8/3DGS.cpp

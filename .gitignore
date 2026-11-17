@@ -1,0 +1,56 @@
+# ---- External libraries ----
+lib/*
+!lib/.gitkeep
+
+# ---- Build outputs ----
+build/
+out/
+cmake-build-*/
+bin/
+CMakeUserPresets.json
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+_deps/
+
+# ---- Compiled shaders ----
+*.spv
+
+# ---- IDE / editor ----
+.idea/
+.vscode/
+.vs/
+*.code-workspace
+*.sln
+*.vcxproj*
+*.xcodeproj/
+*.xcworkspace/
+.cache/
+.clangd/
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Compiled objects / binaries ----
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+*.ilk
+
+# ---- Runtime / debug artifacts ----
+imgui.ini
+*.log
+*.rdc
+
+# ---- Large 3DGS scene data (GitHub 100MB 제한) ----
+*.ply
+*.splat
+*.spz
