@@ -186,6 +186,8 @@ add_executable(ForceFieldDemo ${FFD_SOURCES}
         src/general/tmp/type_list.hpp
         src/general/tmp/type_set.hpp
         src/runtime/FrameContext.hpp
+        src/editor/Editor.cpp
+        src/editor/Editor.hpp
 )
 
 target_include_directories(imgui SYSTEM PUBLIC
@@ -202,6 +204,7 @@ target_link_libraries(ForceFieldDemo PRIVATE
         glfw
         glm::glm
         imgui
+        tinygltf
 )
 
 # 실행 위치(IDE working dir)와 무관하게 셰이더/소스 루트를 찾을 수 있도록 경로 전달

@@ -4,8 +4,7 @@
 #include <vector>
 
 #include "Transform.hpp"
-#include "general/handle_container.hpp"
-#include "general/tmp/type_list.hpp"
+#include "general/handle_container_set.hpp"
 #include "render/model/Gaussian.hpp"
 #include "render/model/Mesh.hpp"
 #include "runtime/GameObject/GameObject.hpp"
@@ -13,28 +12,29 @@
 namespace ffd
 {
 
-namespace tag {struct transform; struct mesh; struct gaussian;}
-
 class Scene
 {
-
 public:
-    using TransformHandle = lge::HandleContainer<Transform, tag::transform>::handle_type;
+    // Scene 이 소유하는 데이터 타입 목록. 새 타입은 여기에만 추가한다.
+    using Storage = lge::handle_container_set<Transform, Mesh, Gaussian>;
 
-    Scene() {}
+    template<typename T>
+    using Handle = Storage::handle_type<T>;
 
-    auto& getTransformContainer()   { return transforms_; }
-    auto& getGaussianContainer()    { return gaussians_; }
-    auto& getMeshContainer()        { return meshes_; }
+    Scene() = default;
+
+    template<typename T>
+    [[nodiscard]] auto& get() noexcept              { return storage_.get<T>(); }
+    template<typename T>
+    [[nodiscard]] const auto& get() const noexcept  { return storage_.get<T>(); }
+
+    [[nodiscard]] Storage&       storage() noexcept       { return storage_; }
+    [[nodiscard]] const Storage& storage() const noexcept { return storage_; }
 
 private:
-    lge::HandleContainer<Transform, tag::transform> transforms_;
-    lge::HandleContainer<Gaussian,  tag::gaussian>  gaussians_;
-    lge::HandleContainer<Mesh,      tag::mesh>      meshes_;
+    Storage storage_;
 
-    std::vector<std::unique_ptr<GameObject>>        game_objects_;
-
-
+    std::vector<std::unique_ptr<GameObject>> game_objects_;
 
 }; // class Scene
 

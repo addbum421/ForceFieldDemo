@@ -5,13 +5,15 @@
 #ifndef FORCEFIELDDEMO_WINDOW_HPP
 #define FORCEFIELDDEMO_WINDOW_HPP
 
-#include <GLFW/glfw3.h>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
+#include "render/vulkan/vulkan_requirement.hpp"
 
+namespace ffd
+{
 
 class Window
 {
@@ -95,5 +97,6 @@ private:
 
 };
 
+} // namespace ffd
 
 #endif //FORCEFIELDDEMO_WINDOW_HPP

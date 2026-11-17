@@ -6,6 +6,7 @@
 #define FORCEFIELDDEMO_FORCEFIELDAPP_HPP
 #include <optional>
 
+#include "editor/Editor.hpp"
 #include "render/Renderer.hpp"
 #include "render/Window.hpp"
 #include "scene/Scene.hpp"
@@ -17,8 +18,9 @@ class ForceFieldApp
 public:
     ForceFieldApp()
     :
-        window_(Window::DEFAULT_WIDTH, Window::DEFAULT_HEIGHT, "ForceFieldDemo"),
-        renderer_(window_)
+        window_     (Window::DEFAULT_WIDTH, Window::DEFAULT_HEIGHT, "ForceFieldDemo"),
+        renderer_   (window_),
+        editor_     (window_, renderer_)
     {
 
     }
@@ -33,6 +35,7 @@ public:
 private:
     Window   window_   ;
     Renderer renderer_ ;
+    Editor   editor_;
 
     Scene scene_;
 

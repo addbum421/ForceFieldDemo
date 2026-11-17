@@ -5,10 +5,14 @@
 #ifndef FORCEFIELDDEMO_GAUSSIAN_HPP
 #define FORCEFIELDDEMO_GAUSSIAN_HPP
 
+namespace ffd
+{
 
 class Gaussian
 {
 };
+
+} // namespace ffd
 
 
 #endif //FORCEFIELDDEMO_GAUSSIAN_HPP

@@ -56,7 +56,11 @@ public:
     VulkanAPI(VulkanAPI&&)                 = delete;
     VulkanAPI& operator=(VulkanAPI&&)      = delete;
 
+    // 인스턴스 생성 시 요청하는 Vulkan API 버전
+    static constexpr uint32_t kApiVersion = vk::ApiVersion13;
+
     // ===== core objects =====
+    [[nodiscard]] static constexpr uint32_t       apiVersion()           { return kApiVersion; }
     [[nodiscard]] const vk::raii::Instance&       instance()       const { return instance_; }
     [[nodiscard]] const vk::raii::PhysicalDevice& physicalDevice() const { return physicalDevice_; }
     [[nodiscard]] const vk::raii::Device&         device()         const { return device_; }
@@ -72,7 +76,10 @@ public:
     void recreateSwapchain(vk::Extent2D extent);   // 내부에서 waitIdle. extent 가 0 이면 무시
     [[nodiscard]] vk::Extent2D swapchainExtent()     const { return swapchainExtent_; }
     [[nodiscard]] vk::Format   swapchainFormat()     const { return swapchainFormat_; }
+    [[nodiscard]] vk::PresentModeKHR presentMode()   const { return presentMode_; }
     [[nodiscard]] uint32_t     framesInFlight()      const { return static_cast<uint32_t>(frames_.size()); }
+    // swapchain 생성 시 요청한 minImageCount (실제 이미지 수는 swapchainImageCount())
+    [[nodiscard]] uint32_t     swapchainMinImageCount() const { return swapchainMinImageCount_; }
     [[nodiscard]] uint32_t     swapchainImageCount() const { return static_cast<uint32_t>(swapchainImages_.size()); }
 
     // ===== frame loop =====
@@ -227,7 +234,8 @@ private:
     vk::raii::SwapchainKHR           swapchain_ = nullptr;
     vk::Format                       swapchainFormat_ = vk::Format::eUndefined;
     vk::Extent2D                     swapchainExtent_{};
-    vk::PresentModeKHR               presentMode_ = vk::PresentModeKHR::eFifo;
+    vk::PresentModeKHR               presentMode_ = vk::PresentModeKHR::eFifo;   // 실제 사용 중인 모드
+    uint32_t                         swapchainMinImageCount_ = 0;
     std::vector<vk::Image>           swapchainImages_;
     std::vector<vk::raii::ImageView> swapchainViews_;
     std::vector<vk::raii::Semaphore> renderFinished_;     // swapchain image 별

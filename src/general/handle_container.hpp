@@ -141,12 +141,16 @@ public:
         slot_.reserve(n);
     }
 
-    [[nodiscard]] auto size()   const noexcept {return std::ranges::size(container_);}
-    [[nodiscard]] auto empty()  const noexcept {return std::ranges::empty(container_);}
-    [[nodiscard]] auto begin()  noexcept       {return std::ranges::begin(container_);}
-    [[nodiscard]] auto end()    noexcept       {return std::ranges::end(container_); }
-    [[nodiscard]] auto data()   noexcept       {return std::ranges::data(container_);}
-    [[nodiscard]] auto cdata()  const noexcept {return std::ranges::cdata(container_);}
+    [[nodiscard]] auto size()    const noexcept     {return std::ranges::size(container_);}
+    [[nodiscard]] auto empty()   const noexcept     {return std::ranges::empty(container_);}
+    [[nodiscard]] auto begin()   noexcept           {return std::ranges::begin(container_);}
+    [[nodiscard]] auto end()     noexcept           {return std::ranges::end(container_); }
+    [[nodiscard]] auto begin()   const noexcept     {return std::ranges::cbegin(container_); }
+    [[nodiscard]] auto end()     const noexcept     {return std::ranges::cend(container_); }
+    [[nodiscard]] auto cbegin()  const noexcept     {return std::ranges::cbegin(container_);}
+    [[nodiscard]] auto cend()    const noexcept     {return std::ranges::cend(container_); }
+    [[nodiscard]] auto data()    noexcept           {return std::ranges::data(container_);}
+    [[nodiscard]] auto cdata()   const noexcept     {return std::ranges::cdata(container_);}
 
 private:
     [[nodiscard]] constexpr Idx find_slot(handle_type h) const noexcept

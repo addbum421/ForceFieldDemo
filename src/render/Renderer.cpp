@@ -116,7 +116,7 @@ bool Renderer::handleResize()
     return true;
 }
 
-void Renderer::drawFrame(float timeSeconds)
+void Renderer::drawFrame(float timeSeconds, const OverlayRecorder& overlay)
 {
     if (window_->consumeResized()) needsResize_ = true;
     if (needsResize_ && !handleResize()) return;
@@ -129,8 +129,35 @@ void Renderer::drawFrame(float timeSeconds)
     }
 
     recordDemo(*frame, timeSeconds);
+    if (overlay) recordOverlay(*frame, overlay);
 
+    gfx::imageBarrier(frame->cmd, frame->image, { vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1 },
+                      gfx::scope::ColorAttachment, gfx::scope::Present);
     vk_.endFrame();
+}
+
+void Renderer::recordOverlay(const gfx::VulkanAPI::Frame& frame, const OverlayRecorder& overlay)
+{
+    const vk::CommandBuffer cmd = frame.cmd;
+
+    // 앞 pass 의 color 쓰기가 끝난 뒤 덧그린다 (렌더링 구간 사이 WAW)
+    gfx::imageBarrier(cmd, frame.image, { vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1 },
+                      gfx::scope::ColorAttachment, gfx::scope::ColorAttachment);
+
+    const vk::RenderingAttachmentInfo colorAttachment{
+        .imageView   = frame.view,
+        .imageLayout = vk::ImageLayout::eAttachmentOptimal,
+        .loadOp      = vk::AttachmentLoadOp::eLoad,
+        .storeOp     = vk::AttachmentStoreOp::eStore };
+
+    // depth 없음: ImGui 파이프라인은 color format 만 지정해 만들어졌다
+    cmd.beginRendering(vk::RenderingInfo{
+        .renderArea           = gfx::fullRect(frame.extent),
+        .layerCount           = 1,
+        .colorAttachmentCount = 1,
+        .pColorAttachments    = &colorAttachment });
+    overlay(cmd);
+    cmd.endRendering();
 }
 
 void Renderer::render(Mesh /*mesh*/)
@@ -317,8 +344,7 @@ void Renderer::recordDemo(const gfx::VulkanAPI::Frame& frame, float timeSeconds)
     vk_.pushConstants(cmd, pc);
     cmd.drawIndexed(6, Demo::kInstanceCount, 0, 0, 0);
     cmd.endRendering();
-
-    gfx::imageBarrier(cmd, frame.image, { vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1 }, scope::ColorAttachment, scope::Present);
+    // present 전환은 drawFrame 에서 (overlay 가 뒤에 덧그릴 수 있도록)
 }
 
 

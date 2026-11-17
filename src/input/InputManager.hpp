@@ -4,9 +4,11 @@
 
 #ifndef FORCEFIELDDEMO_INPUTMANAGER_HPP
 #define FORCEFIELDDEMO_INPUTMANAGER_HPP
-#include "GLFW/glfw3.h"
+#include "render/vulkan/vulkan_requirement.hpp"
 #include "render/Window.hpp"
 
+namespace ffd
+{
 
 class InputManager
 {
@@ -22,6 +24,8 @@ private:
     Window* window_;
 
 };
+
+} // namespace ffd
 
 
 #endif //FORCEFIELDDEMO_INPUTMANAGER_HPP

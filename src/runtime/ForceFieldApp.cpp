@@ -37,7 +37,8 @@ void ForceFieldApp::run()
     while (!window_.shouldClose())
     {
         Window::pollEvents();
-        renderer_.drawFrame(static_cast<float>(glfwGetTime() - start));
+        renderer_.drawFrame(static_cast<float>(glfwGetTime() - start),
+                            [this](vk::CommandBuffer cmd) { editor_.draw(cmd); });
 
 
         if (maxFrames && ++frames >= maxFrames) break;

@@ -11,7 +11,11 @@ namespace ffd
 
 class World
 {
+    // Global Force
 
+    // Directional Force
+
+    // Sphere Foce
 
 };
 

@@ -65,7 +65,7 @@ void VulkanAPI::initInstance(std::string_view appName)
         .applicationVersion = VK_MAKE_VERSION(1, 0, 0),
         .pEngineName        = "ForceFieldDemo",
         .engineVersion      = VK_MAKE_VERSION(1, 0, 0),
-        .apiVersion         = vk::ApiVersion13,
+        .apiVersion         = kApiVersion,
     };
 
     const auto available = context_.enumerateInstanceExtensionProperties();
@@ -392,6 +392,8 @@ void VulkanAPI::buildSwapchain(vk::Extent2D desired)
 
     swapchainFormat_ = chosen.format;
     swapchainExtent_ = extent;
+    swapchainMinImageCount_ = imageCount;
+    presentMode_ = mode;
     swapchainImages_ = swapchain_.getImages();
     for (vk::Image img : swapchainImages_)
     {

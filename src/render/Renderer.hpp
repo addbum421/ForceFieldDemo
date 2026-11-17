@@ -2,6 +2,7 @@
 #define FORCEFIELDDEMO_RENDERER_HPP
 
 #include <cstdint>
+#include <functional>
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -58,8 +59,11 @@ public:
     Renderer(Renderer&&)                 = delete;
     Renderer& operator=(Renderer&&)      = delete;
 
-    // 한 프레임을 그린다. 창이 최소화 상태면 아무것도 하지 않는다.
-    void drawFrame(float timeSeconds);
+    // 화면 위에 덧그리는 기록 함수 (ImGui 등). swapchain 이미지에 color 만 LOAD 로 연 렌더링 구간 안에서 호출된다.
+    using OverlayRecorder = std::function<void(vk::CommandBuffer)>;
+
+    // 한 프레임을 그린다. 창이 최소화 상태거나 swapchain 재생성 중이면 아무것도 하지 않고 overlay 도 호출하지 않는다.
+    void drawFrame(float timeSeconds, const OverlayRecorder& overlay = {});
     void waitIdle() { vk_.waitIdle(); }
 
     [[nodiscard]] gfx::VulkanAPI&       vulkan()       { return vk_; }
@@ -77,6 +81,7 @@ private:
 
     void initDemo();
     void recordDemo(const gfx::VulkanAPI::Frame& frame, float timeSeconds);
+    void recordOverlay(const gfx::VulkanAPI::Frame& frame, const OverlayRecorder& overlay);
 
 
 }; // class Renderer
