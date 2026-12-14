@@ -12,6 +12,8 @@
 #include <iostream>
 
 #include "FrameContext.hpp"
+#include "GameObject/CameraController.hpp"
+#include "GameObject/TestCube.hpp"
 
 namespace ffd
 {
@@ -27,28 +29,60 @@ uint64_t maxFramesFromEnv()
 }
 } // namespace
 
+ForceFieldApp::ForceFieldApp()
+    : window_   (Window::DEFAULT_WIDTH, Window::DEFAULT_HEIGHT, "ForceFieldDemo")
+    , renderer_ (window_)
+    , input_    (window_)
+    , editor_   (window_, renderer_)
+    , context_  { window_, renderer_, input_, editor_, scene_ }
+{
+    input_.bindPressed(GLFW_KEY_ESCAPE, [this] { window_.requestClose(); });
+
+    scene_.spawn<CameraController>(context_, glm::vec3(2.0f, 1.6f, 2.8f), glm::vec3(0.0f));
+    scene_.spawn<TestCube>(context_);
+}
+
 void ForceFieldApp::run()
 {
     const uint64_t maxFrames = maxFramesFromEnv();
     const double   start     = glfwGetTime();
-    uint64_t       frames    = 0;
+    double         prev      = start;
     FrameContext   ctx       {};
+
+    scene_.init();
 
     while (!window_.shouldClose())
     {
         Window::pollEvents();
-        renderer_.drawFrame(static_cast<float>(glfwGetTime() - start),
-                            [this](vk::CommandBuffer cmd) { editor_.draw(cmd); });
 
+        // ImGui 텍스트 입력 중에는 키 바인딩을 건너뛰고, 마우스가 ImGui 위에 있으면 카메라 회전을 시작하지 않는다.
+        // (WantCaptureKeyboard 는 NavEnableKeyboard 때문에 ImGui 창이 포커스만 가져도 true 가 되어 쓰지 않음)
+        ImGuiIO& io = ImGui::GetIO();
+        input_.update(io.WantTextInput, io.WantCaptureMouse);
 
-        if (maxFrames && ++frames >= maxFrames) break;
+        const double now = glfwGetTime();
+        ctx.delta_time = now - prev;
+        ctx.time       = now - start;
+        prev           = now;
+
+        scene_.tick(ctx);
+
+        // 커서가 잠긴 동안(카메라 회전) ImGui 가 숨은 커서로 hover/클릭하지 않도록 마우스 입력을 끈다
+        if (input_.cursorLocked()) io.ConfigFlags |=  ImGuiConfigFlags_NoMouse;
+        else                       io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
+
+        renderer_.drawFrame([this](vk::CommandBuffer cmd) { editor_.draw(cmd); });
+
+        ++ctx.frame_count;
+        if (maxFrames && ctx.frame_count >= maxFrames) break;
     }
     renderer_.waitIdle();
 
     if (maxFrames)
     {
         const double elapsed = glfwGetTime() - start;
-        std::cout << std::format("[app] {} frames in {:.2f}s ({:.1f} fps)\n", frames, elapsed, frames / elapsed);
+        std::cout << std::format("[app] {} frames in {:.2f}s ({:.1f} fps)\n", ctx.frame_count, elapsed,
+                                 static_cast<double>(ctx.frame_count) / elapsed);
     }
 }
 

@@ -8,7 +8,7 @@ Background papers are in `reference/`.
 Needs CMake ≥ 3.28, Ninja, a C++23 compiler, and the Vulkan SDK (`VULKAN_SDK` set; provides `slangc`).
 
 ```sh
-cp CMakeUserPresets.json.example CMakeUserPresets.json   # machine-specific presets, gitignored
+cp CMakeUserPresets.json CMakeUserPresets.json   # machine-specific presets, gitignored
 cmake --preset debug-arm64        # or debug / debug-linux / debug-msvc
 cmake --build build/cmake-build-debug-arm64
 ./build/cmake-build-debug-arm64/bin/ForceFieldDemo

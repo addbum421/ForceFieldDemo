@@ -46,6 +46,7 @@ public:
     [[nodiscard]] GLFWwindow* handle() const { return handle_; }
 
     [[nodiscard]] bool shouldClose() const { return glfwWindowShouldClose(handle_); }
+    void requestClose() { glfwSetWindowShouldClose(handle_, GLFW_TRUE); }
     static void pollEvents() { glfwPollEvents(); }
     static void waitEvents() { glfwWaitEvents(); }
 

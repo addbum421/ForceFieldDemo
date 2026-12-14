@@ -4,21 +4,39 @@
 
 #ifndef FORCEFIELDDEMO_GAMEOBJECT_HPP
 #define FORCEFIELDDEMO_GAMEOBJECT_HPP
-#include "general/handle.hpp"
+
+#include "runtime/AppContext.hpp"
+#include "runtime/FrameContext.hpp"
 
 namespace ffd
 {
 
+// Scene 이 실행하는 오브젝트. Scene::spawn<T>(ctx, ...) 로 생성한다.
+//   init() : 루프 시작 전 한 번 (루프 중 spawn 되면 그 프레임 tick 이 끝난 뒤 한 번)
+//   tick() : 매 프레임
+// 파생 클래스는 `using GameObject::GameObject;` 로 생성자를 물려받으면 된다.
 class GameObject
 {
-private:
-
 public:
-    GameObject() {};
+    explicit GameObject(const AppContext& ctx) : ctx_(ctx) {}
     virtual ~GameObject() = default;
 
+    GameObject(const GameObject&)            = delete;
+    GameObject& operator=(const GameObject&) = delete;
+
     virtual void init() = 0;
-    virtual void tick() = 0;
+    virtual void tick(const FrameContext& frame) = 0;
+
+protected:
+    [[nodiscard]] const AppContext& context()  const { return ctx_; }
+    [[nodiscard]] Window&           window()   const { return ctx_.window; }
+    [[nodiscard]] Renderer&         renderer() const { return ctx_.renderer; }
+    [[nodiscard]] InputManager&     input()    const { return ctx_.input; }
+    [[nodiscard]] Editor&           editor()   const { return ctx_.editor; }
+    [[nodiscard]] Scene&            scene()    const { return ctx_.scene; }
+
+private:
+    AppContext ctx_;
 };
 
 } // namespace ffd
