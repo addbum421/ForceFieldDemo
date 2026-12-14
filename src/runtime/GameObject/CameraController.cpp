@@ -5,6 +5,7 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "editor/Editor.hpp"
 #include "input/InputManager.hpp"
 #include "render/Renderer.hpp"
 
@@ -40,7 +41,8 @@ void CameraController::init()
 
 void CameraController::tick(const FrameContext& frame)
 {
-    InputManager& in = input();
+    InputManager&     in   = input();
+    const EditorPage& page = editor().page();
 
     // --- 회전: 오른쪽 버튼을 UI 밖에서 누르면 시작, 떼면 끝 ---
     const bool rmb = in.isMouseDown(GLFW_MOUSE_BUTTON_RIGHT);
@@ -51,8 +53,8 @@ void CameraController::tick(const FrameContext& frame)
     if (rotating_)
     {
         const glm::vec2 d = in.mouseDelta();
-        yaw_  += d.x * kSensitivity;
-        pitch_ = std::clamp(pitch_ - d.y * kSensitivity, -kMaxPitch, kMaxPitch);
+        yaw_  += d.x * page.mouseSensitivity;
+        pitch_ = std::clamp(pitch_ - d.y * page.mouseSensitivity, -kMaxPitch, kMaxPitch);
     }
 
     // --- 이동 ---
@@ -61,7 +63,7 @@ void CameraController::tick(const FrameContext& frame)
     if (moveInput_ != glm::vec2(0.0f))
     {
         const glm::vec3 dir = glm::normalize(r * moveInput_.x + f * moveInput_.y);
-        position_ += dir * kMoveSpeed * static_cast<float>(frame.delta_time);
+        position_ += dir * page.cameraMoveSpeed * static_cast<float>(frame.delta_time);
     }
     moveInput_ = glm::vec2(0.0f);   // held 입력은 매 프레임 InputManager::update() 에서 다시 쌓인다
 

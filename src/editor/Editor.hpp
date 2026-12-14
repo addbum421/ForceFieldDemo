@@ -11,6 +11,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_vulkan.h"
 
+#include "editor/EditorPage.hpp"
 #include "render/Renderer.hpp"
 
 namespace ffd
@@ -59,24 +60,20 @@ private:
     }
 
 public:
+    // GameObject 가 읽고 Editor 창에서 바꾸는 값들
+    [[nodiscard]] EditorPage&       page()       { return page_; }
+    [[nodiscard]] const EditorPage& page() const { return page_; }
+
     // Renderer::drawFrame 의 overlay 로 호출된다. 실제로 그리는 프레임에서만 불리므로
     // NewFrame ~ Render 를 여기서 한 쌍으로 묶는다 (건너뛴 프레임에 NewFrame 만 남으면 ImGui assert).
     void draw(vk::CommandBuffer cmd)
     {
         beginFrame();
 
-        ImGui::Begin("My First Tool", &showMenuBar_, ImGuiWindowFlags_MenuBar);
-
-        // Plot some values
-        const float my_values[] = { 0.2f, 0.1f, 1.0f, 0.5f, 0.9f, 2.2f };
-        ImGui::PlotLines("Frame Times", my_values, IM_ARRAYSIZE(my_values));
-
-        // Display contents in a scrolling region
-        ImGui::TextColored(ImVec4(1,1,0,1), "Important Stuff");
-        ImGui::BeginChild("Scrolling");
-        for (int n = 0; n < 50; n++)
-            ImGui::Text("%04d: Some text", n);
-        ImGui::EndChild();
+        ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(320.0f, 0.0f), ImGuiCond_FirstUseEver);
+        if (ImGui::Begin("Editor"))
+            page_.draw();
         ImGui::End();
 
         ImGui::Render();
@@ -88,7 +85,7 @@ private:
     Window& window_;
     Renderer& renderer_;
 
-    bool showMenuBar_ = true;
+    EditorPage page_;
 
     void initImguiVulkan();
 };

@@ -7,7 +7,7 @@
 namespace ffd
 {
 
-// 렌더링 확인용 회전 cube (원점).
+// 렌더링 확인용 회전 cube (원점). 회전 속도는 EditorPage 에서 읽는다.
 class TestCube final : public GameObject
 {
 public:
@@ -17,10 +17,10 @@ public:
     void tick(const FrameContext& frame) override;
 
 private:
-    static constexpr float kSpinSpeed = 0.8f;   // rad/s
-
     Scene::Handle<Mesh>      mesh_;
     Scene::Handle<Transform> transform_;
+
+    float angle_ = 0.0f;   // 속도를 바꿔도 튀지 않도록 누적
 };
 
 } // namespace ffd

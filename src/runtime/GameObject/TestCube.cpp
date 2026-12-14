@@ -2,6 +2,7 @@
 
 #include <glm/gtc/quaternion.hpp>
 
+#include "editor/Editor.hpp"
 #include "render/Renderer.hpp"
 #include "render/model/TestMesh.hpp"
 
@@ -20,8 +21,8 @@ void TestCube::tick(const FrameContext& frame)
     const auto transform = scene().storage().try_resolve(transform_);
     if (!mesh || !transform) return;
 
-    transform->rot = glm::angleAxis(static_cast<float>(frame.time) * kSpinSpeed,
-                                    glm::normalize(glm::vec3(0.3f, 1.0f, 0.2f)));
+    angle_ += editor().page().cubeSpinSpeed * static_cast<float>(frame.delta_time);
+    transform->rot = glm::angleAxis(angle_, glm::normalize(glm::vec3(0.3f, 1.0f, 0.2f)));
 
     renderer().render(*mesh, transform->to_matrix());
 }

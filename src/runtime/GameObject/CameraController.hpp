@@ -11,6 +11,7 @@ namespace ffd
 // 자유 비행 카메라. 매 tick 에 Renderer 의 view 행렬을 갱신한다.
 //   W/A/S/D              : 바라보는 방향 기준 앞/왼쪽/뒤/오른쪽 이동
 //   마우스 오른쪽 버튼 드래그 : 회전 (누르는 동안 커서 숨김)
+// 이동 속도 / 마우스 감도는 EditorPage 에서 읽는다.
 class CameraController final : public GameObject
 {
 public:
@@ -20,9 +21,7 @@ public:
     void tick(const FrameContext& frame) override;
 
 private:
-    static constexpr float kMoveSpeed   = 2.5f;     // unit/s
-    static constexpr float kSensitivity = 0.0025f;  // rad/pixel
-    static constexpr float kMaxPitch    = glm::radians(89.0f);  // 수직을 넘지 않도록
+    static constexpr float kMaxPitch = glm::radians(89.0f);  // 수직을 넘지 않도록
 
     [[nodiscard]] glm::vec3 forward() const;
 
