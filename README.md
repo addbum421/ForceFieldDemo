@@ -57,6 +57,13 @@ GLFW, GLM and Dear ImGui는 CMake 첫 구성시 자동으로 FetchContent로 불
 Open Visual studio -> Project Open -> 이 프로젝트 디렉토리에서 `CMakeLists.txt` 선택
 
 
+## Editor 조작 
+
+실행시 에디터에서 오브젝트 위치 조정과 각 물리 계수 조절이 가능합니다. 
+
+Test Cube 좌표 및 원형 힘 크기 조절, 바람 세기 등 조절을 통해 각 상황에 맞도록 오브젝트 배치 및 강도 조절이 가능합니다.
+
+
 
 
 
