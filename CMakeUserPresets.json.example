@@ -1,0 +1,84 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "macos-base",
+            "hidden": true,
+            "description": "macOS (Apple Silicon) - Apple Clang. Vulkan SDK(MoltenVK 포함) 설치 후 VULKAN_SDK 환경변수 확인",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Darwin"
+            },
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "/usr/bin/clang",
+                "CMAKE_CXX_COMPILER": "/usr/bin/clang++",
+                "CMAKE_OSX_ARCHITECTURES": "arm64"
+            }
+        },
+        {
+            "name": "debug-arm64",
+            "displayName": "Debug arm64 (Apple Clang)",
+            "inherits": ["debug", "macos-base"]
+        },
+        {
+            "name": "release-arm64",
+            "displayName": "Release arm64 (Apple Clang)",
+            "inherits": ["release", "macos-base"]
+        },
+
+        {
+            "name": "linux-base",
+            "hidden": true,
+            "description": "Linux - 시스템 Clang (GCC 를 쓰려면 gcc / g++ 로 변경)",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "debug-linux",
+            "displayName": "Debug (Linux Clang)",
+            "inherits": ["debug", "linux-base"]
+        },
+        {
+            "name": "release-linux",
+            "displayName": "Release (Linux Clang)",
+            "inherits": ["release", "linux-base"]
+        },
+
+        {
+            "name": "windows-base",
+            "hidden": true,
+            "description": "Windows - MSVC (x64 Native Tools 명령 프롬프트 또는 VS/CLion 의 MSVC 툴체인에서 실행)",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "cl",
+                "CMAKE_CXX_COMPILER": "cl"
+            }
+        },
+        {
+            "name": "debug-msvc",
+            "displayName": "Debug x64 (MSVC)",
+            "inherits": ["debug", "windows-base"]
+        },
+        {
+            "name": "release-msvc",
+            "displayName": "Release x64 (MSVC)",
+            "inherits": ["release", "windows-base"]
+        }
+    ]
+}
