@@ -39,8 +39,6 @@ set(GLFW_BUILD_DOCS     OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL        OFF CACHE BOOL "" FORCE)
-set(TINYGLTF3_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(TINYGLTF3_INSTALL     OFF CACHE BOOL "" FORCE)
 
 
 FetchContent_Declare(glfw3
@@ -66,15 +64,8 @@ FetchContent_Declare(imgui
         SOURCE_DIR      ${FFD_LIB_DIR}/imgui
 )
 
-FetchContent_Declare(tinygltf
-        GIT_REPOSITORY https://github.com/syoyo/tinygltf.git
-        GIT_TAG        v3.1.0
-        GIT_SHALLOW    TRUE
-        SOURCE_DIR     ${FFD_LIB_DIR}/tinygltf
-)
 
-
-FetchContent_MakeAvailable(glfw3 glm imgui tinygltf)
+FetchContent_MakeAvailable(glfw3 glm imgui)
 
 # ---------------------------------------------------------------------------
 # Shader compiler (Slang)
@@ -156,7 +147,6 @@ add_library(imgui STATIC
         ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp
 )
 
-add_library(tinygltf INTERFACE)
 
 
 
@@ -199,8 +189,6 @@ target_include_directories(imgui SYSTEM PUBLIC
 
 target_link_libraries(imgui PUBLIC glfw Vulkan::Vulkan)
 
-target_include_directories(tinygltf SYSTEM INTERFACE ${tinygltf_SOURCE_DIR})
-
 target_include_directories(ForceFieldDemo PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 target_link_libraries(ForceFieldDemo PRIVATE
@@ -208,13 +196,14 @@ target_link_libraries(ForceFieldDemo PRIVATE
         glfw
         glm::glm
         imgui
-        tinygltf
 )
 
-# 실행 위치(IDE working dir)와 무관하게 셰이더/소스 루트를 찾을 수 있도록 경로 전달
+# 실행 위치(IDE working dir)와 무관하게 셰이더 / asset 을 찾을 수 있도록 경로 전달
 target_compile_definitions(ForceFieldDemo PRIVATE
         FFD_SHADER_DIR="${FFD_SHADER_OUTPUT_DIR}"
-        FFD_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+        FFD_ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        FFD_PLY_FILE_NAME="point_cloud.ply"      # FFD_ASSETS_PATH 안의 3DGS PLY
+        FFD_MAX_FRAMES=0                         # > 0: n 프레임 후 종료하고 fps 출력 (테스트용)
         GLM_FORCE_DEPTH_ZERO_TO_ONE
         GLM_FORCE_RADIANS
         # vk::* 구조체를 aggregate 로 만들어 designated initializer 사용 (모든 TU 에서 동일해야 함)

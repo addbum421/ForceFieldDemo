@@ -14,8 +14,6 @@
 
 #include <glm/glm.hpp>
 
-#include "tiny_gltf_v3.h"
-
 #include "render/GraphicsAPI.hpp"
 
 namespace ffd

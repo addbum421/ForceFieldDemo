@@ -4,10 +4,7 @@
 
 #include "ForceFieldApp.hpp"
 
-#include <charconv>
 #include <cstdint>
-#include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <format>
 #include <iostream>
@@ -22,20 +19,8 @@ namespace ffd
 
 namespace
 {
-uint64_t maxFramesFromEnv()
-{
-    const char* v = std::getenv("FFD_MAX_FRAMES");
-    uint64_t n = 0;
-    if (v) std::from_chars(v, v + std::strlen(v), n);
-    return n;   // 0 = 무제한
-}
-
-// FFD_SPLAT_PATH 로 덮어쓸 수 있다
-std::filesystem::path splatPathFromEnv()
-{
-    if (const char* v = std::getenv("FFD_SPLAT_PATH"); v && *v) return v;
-    return std::filesystem::path(FFD_SOURCE_DIR) / "assets" / "flower_point_cloud.ply";
-}
+// CMakeLists.txt 의 target_compile_definitions
+constexpr uint64_t kMaxFrames = FFD_MAX_FRAMES;   // 0 = 창을 닫을 때까지
 } // namespace
 
 ForceFieldApp::ForceFieldApp()
@@ -49,12 +34,11 @@ ForceFieldApp::ForceFieldApp()
 
     scene_.spawn<CameraController>(context_, glm::vec3(2.0f, 1.6f, 2.8f), glm::vec3(0.0f));
     scene_.spawn<TestCube>(context_);
-    scene_.spawn<SplatCloud>(context_, splatPathFromEnv());
+    scene_.spawn<SplatCloud>(context_, std::filesystem::path(FFD_ASSETS_PATH) / FFD_PLY_FILE_NAME);
 }
 
 void ForceFieldApp::run()
 {
-    const uint64_t maxFrames = maxFramesFromEnv();
     const double   start     = glfwGetTime();
     double         prev      = start;
     FrameContext   ctx       {};
@@ -86,11 +70,11 @@ void ForceFieldApp::run()
         renderer_.drawFrame([this](vk::CommandBuffer cmd) { editor_.draw(cmd, scene_, physics_); });
 
         ++ctx.frame_count;
-        if (maxFrames && ctx.frame_count >= maxFrames) break;
+        if (kMaxFrames && ctx.frame_count >= kMaxFrames) break;
     }
     renderer_.waitIdle();
 
-    if (maxFrames)
+    if constexpr (kMaxFrames != 0)
     {
         const double elapsed = glfwGetTime() - start;
         std::cout << std::format("[app] {} frames in {:.2f}s ({:.1f} fps)\n", ctx.frame_count, elapsed,

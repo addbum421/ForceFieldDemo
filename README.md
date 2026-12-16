@@ -24,6 +24,10 @@ Force Field Demo is Project for Rendering Mesh, 3DGS model and real time simulat
 | [GLFW](https://github.com/glfw/glfw) | 3.4 | Window, input, Vulkan surface | Zlib |
 | [GLM](https://github.com/g-truc/glm) | 1.0.1 | Math (vector, matrix, quaternion) | MIT (or Happy Bunny License) |
 | [Dear ImGui](https://github.com/ocornut/imgui) | master | Debug / editor UI | MIT |
-| [tinygltf](https://github.com/syoyo/tinygltf) | 3.1.0 | glTF mesh loading | MIT |
 
-GLFW, GLM, Dear ImGui and tinygltf are fetched into `lib/` automatically by CMake `FetchContent` at configure time.
+GLFW, GLM and Dear ImGui are fetched into `lib/` automatically by CMake `FetchContent` at configure time.
+
+In this Demo, [gaussian-splatting](https://github.com/graphdeco-inria/gaussian-splatting)'s flowers 30000 iteration model is used.
+
+To test model file only, use this google drive [download](https://drive.google.com/file/d/187oJU8l5mZOSIl43qtyuZG_eRCmEGSUD/view?usp=sharing)
+

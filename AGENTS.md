@@ -16,9 +16,11 @@ cmake --build build/cmake-build-debug
 - Machine-specific presets (e.g. `debug-arm64` → `build/cmake-build-debug-arm64`) go in `CMakeUserPresets.json`,
   which is gitignored; inherit from `debug` / `release` in `CMakePresets.json`.
 - No test suite. Verify a change by building without new warnings and running without validation-layer errors
-  (debug builds enable `VK_LAYER_KHRONOS_validation`). `FFD_MAX_FRAMES=<n>` makes the app exit after n frames
-  and print the fps.
-- glfw, glm, imgui and tinygltf are fetched via `FetchContent` into `lib/`. Never edit `lib/`. To change a
+  (debug builds enable `VK_LAYER_KHRONOS_validation`).
+- App settings are compile definitions in `CMakeLists.txt` (`target_compile_definitions`), not environment variables:
+  `FFD_ASSETS_PATH` (assets dir), `FFD_PLY_FILE_NAME` (PLY inside it), `FFD_MAX_FRAMES` (> 0: exit after n frames
+  and print the fps; keep it 0 when committing).
+- glfw, glm and imgui are fetched via `FetchContent` into `lib/`. Never edit `lib/`. To change a
   version, edit its `GIT_TAG`, delete `lib/<name>` and reconfigure (`FETCHCONTENT_UPDATES_DISCONNECTED` is ON).
 - Sources under `src/` and shaders under `src/shaders/` are globbed (`CONFIGURE_DEPENDS`). New files need no CMake edit.
 
