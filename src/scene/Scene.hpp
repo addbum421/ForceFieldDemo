@@ -8,6 +8,7 @@
 #include "Transform.hpp"
 #include "general/handle_container_set.hpp"
 #include "render/model/Gaussian.hpp"
+#include "render/model/GaussianBuffers.hpp"
 #include "render/model/Mesh.hpp"
 #include "runtime/GameObject/GameObject.hpp"
 
@@ -18,7 +19,7 @@ class Scene
 {
 public:
     // Scene 이 소유하는 데이터 타입 목록. 새 타입은 여기에만 추가한다.
-    using Storage = lge::handle_container_set<Transform, Mesh, Gaussian>;
+    using Storage = lge::handle_container_set<Transform, Mesh, Gaussian, GaussianBuffers>;
 
     template<typename T>
     using Handle = Storage::handle_type<T>;
@@ -43,6 +44,9 @@ public:
         pending_.push_back(std::move(object));
         return ref;
     }
+
+    // init() 이 끝난 GameObject 들 (spawn 순서)
+    [[nodiscard]] const std::vector<std::unique_ptr<GameObject>>& objects() const noexcept { return game_objects_; }
 
     // 루프 시작 전 한 번: 지금까지 spawn 된 GameObject 의 init()
     void init() { flushPending(); }

@@ -18,7 +18,7 @@ void EditorPage::draw()
 
     if (ImGui::CollapsingHeader("Test cube", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::SliderFloat("Spin speed", &cubeSpinSpeed, -5.0f, 5.0f, "%.2f");
+        ImGui::Checkbox("Sphere force", &cubeSphereForce);
     }
 
     if (ImGui::Button("Reset to defaults")) *this = EditorPage{};

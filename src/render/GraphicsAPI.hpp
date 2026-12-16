@@ -132,6 +132,15 @@ inline void bufferBarrier(vk::CommandBuffer cmd, vk::Buffer buffer, const Barrie
     cmd.pipelineBarrier2(vk::DependencyInfo{ .bufferMemoryBarrierCount = 1, .pBufferMemoryBarriers = &barrier });
 }
 
+// 리소스를 지정하지 않는 전역 memory barrier (layout 은 무시)
+inline void memoryBarrier(vk::CommandBuffer cmd, const BarrierScope& src, const BarrierScope& dst)
+{
+    const vk::MemoryBarrier2 barrier{
+        .srcStageMask = src.stage, .srcAccessMask = src.access,
+        .dstStageMask = dst.stage, .dstAccessMask = dst.access };
+    cmd.pipelineBarrier2(vk::DependencyInfo{ .memoryBarrierCount = 1, .pMemoryBarriers = &barrier });
+}
+
 // 자주 쓰는 scope 프리셋
 namespace scope
 {
@@ -152,6 +161,10 @@ inline constexpr BarrierScope ShaderRead      { kAllShaders, A::eShaderRead, L::
 inline constexpr BarrierScope ShaderReadWrite { kAllShaders, A::eShaderRead | A::eShaderWrite, L::eGeneral };
 inline constexpr BarrierScope TransferSrc     { S::eAllTransfer, A::eTransferRead,  L::eTransferSrcOptimal };
 inline constexpr BarrierScope TransferDst     { S::eAllTransfer, A::eTransferWrite, L::eTransferDstOptimal };
+// 버퍼용 (memoryBarrier / bufferBarrier)
+inline constexpr BarrierScope ComputeReadWrite { S::eComputeShader, A::eShaderStorageRead | A::eShaderStorageWrite };
+inline constexpr BarrierScope IndirectAndVertexRead { S::eDrawIndirect | S::eVertexShader,
+                                                      A::eIndirectCommandRead | A::eShaderStorageRead };
 } // namespace scope
 
 // ---------------------------------------------------------------------------

@@ -109,7 +109,7 @@ function(add_slang_shader_target TARGET)
                         -target spirv -profile spirv_1_4 -emit-spirv-directly
                         -fvk-use-entrypoint-name
                         -o ${SPV}
-                DEPENDS ${SRC}
+                DEPENDS ${SRC} ${FFD_SHADER_HEADERS}
                 COMMENT "Compiling Slang shader ${NAME_WE}.slang"
                 VERBATIM
         )
@@ -128,6 +128,10 @@ file(GLOB_RECURSE FFD_SOURCES CONFIGURE_DEPENDS
 )
 file(GLOB_RECURSE FFD_SHADER_SOURCES CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/*.slang
+)
+# #include 전용 (.slangh): 단독 컴파일하지 않고, 바뀌면 모든 셰이더를 다시 컴파일
+file(GLOB_RECURSE FFD_SHADER_HEADERS CONFIGURE_DEPENDS
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/*.slangh
 )
 
 set(FFD_HAS_CPP OFF)
@@ -180,8 +184,8 @@ add_executable(ForceFieldDemo ${FFD_SOURCES}
         src/render/model/Gaussian.hpp
         src/runtime/GameObject/GameObject.cpp
         src/runtime/GameObject/GameObject.hpp
-        src/physics/World.cpp
-        src/physics/World.hpp
+        src/physics/PhysicsManager.cpp
+        src/physics/PhysicsManager.hpp
         src/scene/Transform.hpp
         src/general/tmp/type_list.hpp
         src/general/tmp/type_set.hpp

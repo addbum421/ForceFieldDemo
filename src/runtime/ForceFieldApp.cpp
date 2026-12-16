@@ -8,11 +8,13 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <format>
 #include <iostream>
 
 #include "FrameContext.hpp"
 #include "GameObject/CameraController.hpp"
+#include "GameObject/SplatCloud.hpp"
 #include "GameObject/TestCube.hpp"
 
 namespace ffd
@@ -27,6 +29,13 @@ uint64_t maxFramesFromEnv()
     if (v) std::from_chars(v, v + std::strlen(v), n);
     return n;   // 0 = 무제한
 }
+
+// FFD_SPLAT_PATH 로 덮어쓸 수 있다
+std::filesystem::path splatPathFromEnv()
+{
+    if (const char* v = std::getenv("FFD_SPLAT_PATH"); v && *v) return v;
+    return std::filesystem::path(FFD_SOURCE_DIR) / "assets" / "flower_point_cloud.ply";
+}
 } // namespace
 
 ForceFieldApp::ForceFieldApp()
@@ -34,12 +43,13 @@ ForceFieldApp::ForceFieldApp()
     , renderer_ (window_)
     , input_    (window_)
     , editor_   (window_, renderer_)
-    , context_  { window_, renderer_, input_, editor_, scene_ }
+    , context_  { window_, renderer_, input_, editor_, physics_, scene_ }
 {
     input_.bindPressed(GLFW_KEY_ESCAPE, [this] { window_.requestClose(); });
 
     scene_.spawn<CameraController>(context_, glm::vec3(2.0f, 1.6f, 2.8f), glm::vec3(0.0f));
     scene_.spawn<TestCube>(context_);
+    scene_.spawn<SplatCloud>(context_, splatPathFromEnv());
 }
 
 void ForceFieldApp::run()
@@ -65,13 +75,15 @@ void ForceFieldApp::run()
         ctx.time       = now - start;
         prev           = now;
 
-        scene_.tick(ctx);
+        scene_.tick(ctx);   // GameObject 가 힘 / draw 를 등록
+        physics_.update(ctx);
+        renderer_.setForceField(physics_.grid(), physics_.settings().splat, static_cast<float>(ctx.delta_time));
 
         // 커서가 잠긴 동안(카메라 회전) ImGui 가 숨은 커서로 hover/클릭하지 않도록 마우스 입력을 끈다
         if (input_.cursorLocked()) io.ConfigFlags |=  ImGuiConfigFlags_NoMouse;
         else                       io.ConfigFlags &= ~ImGuiConfigFlags_NoMouse;
 
-        renderer_.drawFrame([this](vk::CommandBuffer cmd) { editor_.draw(cmd); });
+        renderer_.drawFrame([this](vk::CommandBuffer cmd) { editor_.draw(cmd, scene_, physics_); });
 
         ++ctx.frame_count;
         if (maxFrames && ctx.frame_count >= maxFrames) break;

@@ -1,0 +1,75 @@
+// 3DGS splat pass 공용 정의 (splat_preprocess.slang / splat.slang 이 #include).
+// .slangh 는 단독으로 컴파일되지 않는다.
+//
+// 두 셰이더가 파일이 나뉜 이유: 검증 레이어가 모듈 단위로 subgroup 연산을 검사하는데,
+// MoltenVK 는 vertex stage 의 subgroup 연산을 지원하지 않는다.
+//
+// 행렬은 glm(column-major) 그대로 업로드되므로 mul(M, v) 로 곱한다.
+
+#ifndef FFD_SPLAT_COMMON_SLANGH
+#define FFD_SPLAT_COMMON_SLANGH
+
+// C++ GaussianData (render/model/GaussianBuffers.hpp) 와 레이아웃 일치
+struct GaussianData
+{
+    float4 positionOpacity;   // xyz local position, w opacity
+    float4 scale;             // xyz scale, w volume factor V (0..1)
+    float4 rotation;          // quaternion (w, x, y, z)
+};
+
+// C++ SplatState (render/model/GaussianBuffers.hpp) 와 레이아웃 일치. 정지 위치 기준, local 공간
+struct SplatState
+{
+    float4 displacement;   // xyz
+    float4 velocity;       // xyz
+};
+
+// C++ SplatFrameUniform (render/Renderer.cpp) 와 레이아웃 일치
+struct SplatFrame
+{
+    float4x4 localToCamera;   // splat local → camera (x 오른쪽, y 아래, z 앞)
+    float4x4 localToClip;     // proj * view * model
+    float4   cameraLocal;     // xyz: local 공간의 카메라 위치
+    float4   viewport;        // width, height, fx, fy (pixel)
+    float4   frustum;         // tan(fovX/2), tan(fovY/2), near, far
+    uint4    info;            // splat count, SH degree, SH stride (uint), 0
+
+    // ---- 물리 (physics/ForceGrid.hpp) ----
+    float4x4 localToWorld;
+    float4x4 worldToLocal;
+    float4   gridOrigin;      // xyz: 힘 격자 최소 모서리 (world)
+    float4   gridCellSize;    // xyz
+    uint4    gridResolution;  // xyz, w: 1 = 격자 있음
+    float4   response;        // k, c0, α, β
+    float4   simulation;      // substep dt (0 = 적분 안 함), substep 수, |d| 상한, 1 = V 로 색칠
+};
+
+// C++ ProjectedSplat (render/Renderer.cpp) 와 크기 일치
+struct ProjectedSplat
+{
+    float4 center;   // xyz: NDC 중심, w 미사용
+    float4 axes;     // xy: 장축, zw: 단축 (NDC, quad 좌표 1 당)
+    float4 color;    // rgb: linear 색, a: opacity
+};
+
+// C++ SplatPushConstants (render/Renderer.cpp) 와 레이아웃 일치
+struct PushConstants
+{
+    SplatFrame*     frame;
+    GaussianData*   gaussians;
+    uint*           sh;
+    ProjectedSplat* projected;
+    uint*           keys;
+    uint*           values;
+    uint*           drawArgs;    // VkDrawIndirectCommand, [1] = instanceCount
+    float4*         grid;        // 힘 격자 cell (xyz), gridResolution.w == 0 이면 읽지 않음
+    SplatState*     state;
+};
+
+[[vk::push_constant]] ConstantBuffer<PushConstants> pc;
+
+static const uint  kPreprocessGroupSize = 256;
+static const float kMinAlpha            = 1.0 / 255.0;
+static const float kQuadExtent          = 2.0;   // quad 좌표 범위 ±2 → exp(-4) 에서 자름 (~2.8σ)
+
+#endif // FFD_SPLAT_COMMON_SLANGH

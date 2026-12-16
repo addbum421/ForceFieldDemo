@@ -17,6 +17,10 @@
 namespace ffd
 {
 
+class GameObject;
+class PhysicsManager;
+class Scene;
+
 class Editor
 {
 
@@ -66,14 +70,18 @@ public:
 
     // Renderer::drawFrame 의 overlay 로 호출된다. 실제로 그리는 프레임에서만 불리므로
     // NewFrame ~ Render 를 여기서 한 쌍으로 묶는다 (건너뛴 프레임에 NewFrame 만 남으면 ImGui assert).
-    void draw(vk::CommandBuffer cmd)
+    void draw(vk::CommandBuffer cmd, Scene& scene, PhysicsManager& physics)
     {
         beginFrame();
 
         ImGui::SetNextWindowPos(ImVec2(10.0f, 10.0f), ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSize(ImVec2(320.0f, 0.0f), ImGuiCond_FirstUseEver);
         if (ImGui::Begin("Editor"))
+        {
             page_.draw();
+            drawPhysics(physics);
+            drawScene(scene);
+        }
         ImGui::End();
 
         ImGui::Render();
@@ -87,7 +95,12 @@ private:
 
     EditorPage page_;
 
+    // Scene 목록에서 선택된 오브젝트. GameObject 는 아직 제거되지 않으므로 포인터가 유효하다.
+    GameObject* selected_ = nullptr;
+
     void initImguiVulkan();
+    void drawPhysics(PhysicsManager& physics);
+    void drawScene(Scene& scene);
 };
 
 } // namespace ffd

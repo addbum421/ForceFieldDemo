@@ -7,6 +7,7 @@
 
 #include "editor/Editor.hpp"
 #include "input/InputManager.hpp"
+#include "physics/PhysicsManager.hpp"
 #include "render/Renderer.hpp"
 #include "render/Window.hpp"
 #include "runtime/AppContext.hpp"
@@ -31,13 +32,14 @@ public:
 
 private:
     // 선언 순서 = 생성 순서 (파괴는 역순: scene_ 의 GameObject 가 먼저 사라진다)
-    Window       window_;
-    Renderer     renderer_;
-    InputManager input_;
-    Editor       editor_;
-    Scene        scene_;
+    Window         window_;
+    Renderer       renderer_;
+    InputManager   input_;
+    Editor         editor_;
+    PhysicsManager physics_;
+    Scene          scene_;
 
-    AppContext   context_;   // 위 모듈 참조. GameObject 에 넘겨준다
+    AppContext     context_;   // 위 모듈 참조. GameObject 에 넘겨준다
 
 
 }; // class ffd

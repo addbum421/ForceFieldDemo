@@ -26,25 +26,31 @@ cmake --build build/cmake-build-debug
 
 ```
 src/runtime/    ForceFieldApp (main loop), AppContext, FrameContext
-                GameObject/ (GameObject base, CameraController, TestCube)
-src/render/     Window (GLFW), Renderer, GraphicsAPI; vulkan/ backend; model/ (Mesh, TestMesh, Gaussian)
+                GameObject/ (GameObject base, CameraController, TestCube, SplatCloud)
+src/render/     Window (GLFW), Renderer, GraphicsAPI; vulkan/ backend;
+                model/ (Mesh, TestMesh, Gaussian = CPU splats + PLY loader, GaussianBuffers = GPU splats)
 src/scene/      Scene (data storage + GameObjects), Transform
 src/editor/     Editor (ImGui overlay)
 src/input/      InputManager
-src/physics/    World (force-field simulation)
+src/physics/    PhysicsManager (force grid), ForceGrid (grid + SplatPhysics params), VolumeFactor
 src/general/    reusable utilities (namespace lge): generational handles, HandleContainer, optional_ref, tmp/
 src/shaders/    Slang shaders
 ```
 
 ## Runtime
 
-- `ForceFieldApp` owns `Window`, `Renderer`, `InputManager`, `Editor`, `Scene` (in that order) and an `AppContext`
-  holding references to all of them.
-- Frame loop: `pollEvents` → `InputManager::update` → `Scene::tick` → `Renderer::drawFrame` (ImGui as overlay).
+- `ForceFieldApp` owns `Window`, `Renderer`, `InputManager`, `Editor`, `PhysicsManager`, `Scene` (in that order) and
+  an `AppContext` holding references to all of them.
+- Frame loop: `pollEvents` → `InputManager::update` → `Scene::tick` → `PhysicsManager::update` →
+  `Renderer::setForceField` → `Renderer::drawFrame` (ImGui as overlay).
 - Gameplay code is a `GameObject` subclass. Spawn it with `scene.spawn<T>(ctx, args...)`; `init()` runs before the
   loop (or at the end of the frame it was spawned in), `tick(const FrameContext&)` every frame. Reach the modules
-  through the protected `window()` / `renderer()` / `input()` / `editor()` / `scene()` accessors.
-- Objects are never removed yet, so key bindings that capture `this` are safe only for that reason.
+  through the protected `window()` / `renderer()` / `input()` / `editor()` / `physics()` / `scene()` accessors.
+- Objects are never removed yet, so key bindings that capture `this` (and the Editor's selected object pointer)
+  are safe only for that reason.
+- Editor: global settings live in `EditorPage`. Per-object UI: override `name()` (listed in the Editor's "Scene" section)
+  and `drawInspector()`; use `editTransform(transform, defaults)` (`editor/TransformEditor.hpp`) for
+  position / rotation.
 - `InputManager` polls GLFW each frame (no key callbacks, so ImGui's callbacks stay intact): `bindPressed` /
   `bindHeld` take `GLFW_KEY_*`; mouse via `isMouseDown`, `mouseDelta`, `setCursorLocked`.
 - Mesh data (`Mesh`, `Transform`) lives in `Scene::storage()` and is addressed by generational handles.
@@ -55,7 +61,11 @@ src/shaders/    Slang shaders
   constants (≤ 128 bytes) and buffer device addresses. See the header comment in `render/GraphicsAPI.hpp`.
 - Submit draws with `renderer.render(mesh, model)` before `drawFrame()`. The draw list is cleared every frame, and
   the mesh must stay alive until that `drawFrame()` returns.
-- The mesh pass is the first pass of a frame and clears color + depth; later passes load color.
+- The mesh pass is the first pass of a frame and clears color + depth; later passes load color. It stores depth
+  for the splat pass.
+- 3DGS: submit with `renderer.render(gaussianBuffers, model)` (one splat set per frame). Before the mesh pass,
+  compute preprocesses splats (cull, 2D covariance, SH color) and radix-sorts them back to front; after it,
+  sorted quads are drawn depth-tested against the mesh depth (no depth write, premultiplied alpha).
 - The projection flips Y for Vulkan, so front faces are counter-clockwise as seen from outside.
 - Destroy GPU resources only after `waitIdle()`, or hand them to `VulkanAPI::retire()`.
 
@@ -79,6 +89,16 @@ Slang only. Each `.slang` file compiles to one `<name>.spv` (SPIR-V 1.4) in `FFD
 - C++ structs shared with shaders (`Vertex`, `ModelUniform`, push constants) must match the Slang layout; each
   side has a comment naming its counterpart. Keep them in sync.
 - Matrices are uploaded from glm (column-major) as-is; multiply as `mul(M, v)` in Slang.
+- Physics: GameObjects submit `ForceSource`s every frame with `physics().addForce()` (e.g. `TestCube`). At a fixed
+  60 Hz step each grid cell becomes `cell * damping + Σ force * (1 - damping)`. The splat preprocess integrates every
+  splat against the grid: `a = F(x)(1 - αV) - k d - (c0 + βV) v`, with state in `GaussianBuffers` and the volume
+  factor V (computed once at load) in `GaussianData::scale.w`.
+- `.slangh` files are include-only (`#include "x.slangh"`), not compiled on their own; changing one rebuilds
+  every shader.
+- Keep subgroup (Wave*) operations out of modules that have vertex/fragment entry points: MoltenVK has no
+  subgroup ops in the vertex stage and the validation layer checks the whole module.
+- slangc 2026.13 can move a load past a store through the same BDA pointer (in-place `h = p[i]; p[i] = x;`
+  read back the new value). Write such results to a separate buffer.
 
 ## Do not commit
 
